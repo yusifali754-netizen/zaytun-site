@@ -69,6 +69,11 @@ The site updates 1–2 minutes later (refresh with Ctrl+Shift+R).
    Add an entry at the top of `changelog`, and move finished items out of `upcoming`.
 3. Commit. Old releases stay on GitHub; the site always links to the one in `products.js`.
 
+### How the Download button chooses
+The Downloads page has one button. Computers (Windows, Mac, Linux) get `zaytun.exe`.
+Android phones get the Android file once it's published; until then, and always on iPhone,
+the button opens `coming-soon.html`, which offers the Windows app instead.
+
 ### Launch the Android app later
 In `products.js`, on the Android entry: delete `comingSoon: true,`, set `file` (e.g. "zaytun.apk") and `size`,
 and attach that file to the release named in `releaseTag`.
