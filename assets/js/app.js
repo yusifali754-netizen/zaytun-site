@@ -35,7 +35,6 @@
 
   // ---------- validation helpers (config is owner-written, but never trusted blindly) ----------
   var EMAIL_RE = /^[^\s@<>()[\]\\,;:"']{1,64}@[A-Za-z0-9.-]{1,180}\.[A-Za-z]{2,24}$/;
-  var SHA_RE = /^[a-f0-9]{64}$/i;
   var SLUG_RE = /^[A-Za-z0-9._-]{1,100}$/;
   var LOCAL_IMG_RE = /^assets\/[A-Za-z0-9/_-]+\.(png|jpe?g|webp|svg)$/i;
   function httpsUrl(u) {
@@ -47,7 +46,7 @@
     windows: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zm8.5-1.2L21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg>',
     android: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 10h12v8a1 1 0 0 1-1 1h-1v2.5a1.25 1.25 0 0 1-2.5 0V19h-3v2.5a1.25 1.25 0 0 1-2.5 0V19H7a1 1 0 0 1-1-1zm-2.75 0c.7 0 1.25.56 1.25 1.25v4.5a1.25 1.25 0 0 1-2.5 0v-4.5c0-.69.56-1.25 1.25-1.25m17.5 0c.7 0 1.25.56 1.25 1.25v4.5a1.25 1.25 0 0 1-2.5 0v-4.5c0-.69.56-1.25 1.25-1.25M15.5 4.2l1.2-1.6a.4.4 0 0 0-.64-.48l-1.27 1.7A6.6 6.6 0 0 0 12 3.3c-.98 0-1.92.2-2.79.52L7.94 2.12a.4.4 0 0 0-.64.48l1.2 1.6A5.6 5.6 0 0 0 6 9h12a5.6 5.6 0 0 0-2.5-4.8M9.5 7a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5m5 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5"/></svg>',
     download: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
-    copy: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+    phone: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
     plus: '<svg class="ic plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
   };
   var PLATFORMS = ["windows", "android", "mac", "linux"];
@@ -60,6 +59,38 @@
       "/releases/download/" + encodeURIComponent(p.releaseTag) + "/" + encodeURIComponent(d.file);
   }
 
+  // ---------- device detection: decides what the one Download button gives ----------
+  function deviceKind() {
+    var ua = navigator.userAgent || "";
+    if (/Android/i.test(ua)) return "android";
+    if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+    if ((navigator.userAgentData && navigator.userAgentData.mobile) || /Mobi|Opera Mini|IEMobile/i.test(ua)) return "phone";
+    return "desktop";
+  }
+  function findDownload(p, platform) {
+    var d = (p.downloads || []).filter(function (x) { return x.platform === platform; })[0];
+    if (!d) return null;
+    var url = d.comingSoon ? null : fileUrl(p, d);
+    return url ? { d: d, url: url } : null;
+  }
+  // Computers get the Windows app; Android gets the APK once it's published; other phones see the coming-soon page.
+  function pickTarget(p) {
+    var kind = deviceKind();
+    if (kind === "desktop") {
+      var win = findDownload(p, "windows");
+      return win ? { kind: kind, platform: "windows", url: win.url, d: win.d } : null;
+    }
+    if (kind === "android") {
+      var apk = findDownload(p, "android");
+      if (apk) return { kind: kind, platform: "android", url: apk.url, d: apk.d };
+    }
+    return { kind: kind, platform: "soon", url: "coming-soon.html" };
+  }
+  function fileMeta(target) {
+    var d = target.d;
+    return [t("dl." + target.platform), d.file, d.size].filter(Boolean).join(" · ");
+  }
+
   // ---------- downloads ----------
   function renderProducts() {
     var box = $("#products");
@@ -70,23 +101,31 @@
         '<li>' + esc(t("dl.version")) + ' <bdi>' + esc(p.version) + '</bdi></li>' +
         (fmtDate(p.released) ? '<li>' + esc(t("dl.released")) + ' ' + esc(fmtDate(p.released)) + '</li>' : "") +
         (+p.trialDays > 0 ? '<li class="trial">' + esc(t("dl.trial", { n: +p.trialDays })) + '</li>' : "");
-      var rows = (p.downloads || []).filter(function (d) { return PLATFORMS.indexOf(d.platform) > -1; }).map(function (d, di) {
-        var href = d.comingSoon ? null : fileUrl(p, d);
-        var hash = SHA_RE.test(d.sha256 || "") ? d.sha256.toLowerCase() : "";
-        var hid = "h-" + pi + "-" + di;
-        var btn = href
-          ? '<a class="btn btn-primary" href="' + esc(href) + '" rel="noopener noreferrer">' + ICONS.download + '<span>' + esc(t("dl.button." + d.platform)) + '</span></a>'
-          : '<span class="btn btn-disabled" aria-disabled="true">' + esc(t("dl.soon")) + '</span>';
+
+      var target = pickTarget(p), get;
+      if (!target) {
+        get = '<div class="get"><span class="btn btn-disabled btn-lg" aria-disabled="true">' + esc(t("dl.soon")) + '</span></div>';
+      } else {
+        var isFile = target.platform !== "soon";
+        var info = isFile
+          ? '<span class="get-ic">' + (ICONS[target.platform] || "") + '</span><div><strong dir="auto">' + esc(fileMeta(target)) + '</strong>' +
+            (target.d.requirements ? '<span>' + esc(L(target.d.requirements)) + '</span>' : "") + '</div>'
+          : '<span class="get-ic">' + ICONS.phone + '</span><div><span>' + esc(t("dl.phone")) + '</span></div>';
+        get = '<div class="get" data-kind="' + target.kind + '" data-target="' + target.platform + '">' +
+          '<div class="get-info">' + info + '</div>' +
+          '<a class="btn btn-primary btn-lg get-btn" id="smart-dl" href="' + esc(target.url) + '"' + (isFile ? ' rel="noopener noreferrer"' : "") + '>' +
+          ICONS.download + '<span>' + esc(t("dl.get")) + '</span></a></div>';
+      }
+
+      var rows = (p.downloads || []).filter(function (d) { return PLATFORMS.indexOf(d.platform) > -1; }).map(function (d) {
+        var ready = !d.comingSoon && !!fileUrl(p, d);
         return '<li class="platform">' +
           '<span class="p-ic">' + (ICONS[d.platform] || "") + '</span>' +
           '<div class="p-info"><strong>' + esc(t("dl." + d.platform)) + '</strong>' +
-          (d.requirements ? '<span>' + esc(L(d.requirements)) + '</span>' : "") +
-          (d.size ? '<span>' + esc(t("dl.size")) + ': <bdi>' + esc(d.size) + '</bdi></span>' : "") + '</div>' +
-          btn +
-          (hash ? '<div class="hash"><span class="hash-label">' + esc(t("dl.fingerprint")) + '</span><code id="' + hid + '" dir="ltr">' + esc(hash) + '</code>' +
-            '<button class="btn btn-secondary btn-sm copy-btn" type="button" data-copy-target="' + hid + '">' + ICONS.copy + '<span>' + esc(t("dl.copy")) + '</span></button></div>' : "") +
-          '</li>';
+          (d.requirements ? '<span>' + esc(L(d.requirements)) + '</span>' : "") + '</div>' +
+          '<span class="status ' + (ready ? "status-ok" : "status-soon") + '">' + esc(t(ready ? "dl.ready" : "dl.soon")) + '</span></li>';
       }).join("");
+
       var log = Array.isArray(p.changelog) && p.changelog.length
         ? '<details class="changelog"><summary>' + esc(t("dl.changelog")) + ICONS.plus + '</summary>' +
           p.changelog.map(function (c) {
@@ -101,13 +140,22 @@
           next.map(function (n) { return '<li><span class="soon-dot"></span>' + esc(n) + '</li>'; }).join("") + '</ul></div>'
         : "";
       var icon = LOCAL_IMG_RE.test(p.icon || "") ? p.icon : "assets/img/icon-192.png";
-      return '<article class="product panel" id="' + esc(SLUG_RE.test(p.id || "") ? p.id : "p" + pi) + '">' +
+      return '<article class="product" id="' + esc(SLUG_RE.test(p.id || "") ? p.id : "p" + pi) + '">' +
         '<header class="product-head"><img src="' + esc(icon) + '" alt="" width="64" height="64">' +
         '<div><h2>' + esc(L(p.name)) + '</h2>' + (p.tagline ? '<p>' + esc(L(p.tagline)) + '</p>' : "") +
-        '<ul class="chips">' + meta + '</ul></div></header>' +
-        '<ul class="platforms">' + rows + '</ul>' + log + soon + '</article>';
+        '<ul class="chips">' + meta + '</ul></div></header>' + get +
+        '<h3 class="platforms-title">' + esc(t("dl.platforms")) + '</h3><ul class="platforms">' + rows + '</ul>' + log + soon + '</article>';
     }).join("");
+  }
 
+  // coming-soon page: offer the Windows app instead
+  function fillSoon() {
+    var btn = $("#soon-win"), meta = $("#soon-meta");
+    if (!btn || !P.length) return;
+    var win = findDownload(P[0], "windows");
+    if (!win) { btn.hidden = true; return; }
+    btn.href = win.url; btn.rel = "noopener noreferrer";
+    if (meta) meta.textContent = [win.d.file, win.d.size].filter(Boolean).join(" · ");
   }
 
   // ---------- screenshots and artwork follow the language; the browser picks light/dark ----------
@@ -209,6 +257,7 @@
     var y = $("#year"); if (y) y.textContent = String(new Date().getFullYear());
     fillSite();
     renderProducts();
+    fillSoon();
     syncImages();
     syncLinks();
   }
@@ -229,27 +278,6 @@
     document.addEventListener("click", function (e) { if (nav.classList.contains("open") && !nav.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false); });
     window.addEventListener("resize", function () { if (window.innerWidth > 860) setMenu(false); });
   }
-
-  // ---------- copy buttons ----------
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest && e.target.closest("[data-copy-target]");
-    if (!btn) return;
-    var src = document.getElementById(btn.getAttribute("data-copy-target"));
-    if (!src) return;
-    var text = src.textContent;
-    var done = function () {
-      var label = btn.querySelector("span");
-      if (!label) return;
-      label.setAttribute("data-i18n", "dl.copied"); label.textContent = t("dl.copied");
-      setTimeout(function () { label.setAttribute("data-i18n", "dl.copy"); label.textContent = t("dl.copy"); }, 1800);
-    };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done, function () {});
-    } else {
-      var r = document.createRange(); r.selectNodeContents(src);
-      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-    }
-  });
 
   // ---------- contact form (sent to Web3Forms, which emails you) ----------
   var form = $("#contact-form");

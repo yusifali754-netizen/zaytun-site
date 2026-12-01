@@ -10,8 +10,9 @@
    last one (with a comma between) and edit it.
 
    Download link = github.com/<user>/<repo>/releases/download/<releaseTag>/<file>
-   comingSoon: true shows a "Coming soon" button instead of a link.
-   sha256 (optional): the file's fingerprint (Linux: sha256sum zaytun.exe).
+   The Downloads page has one button: computers get the Windows file,
+   Android phones get the Android file, and phones without a file yet
+   (comingSoon: true, or iPhone) are sent to coming-soon.html.
    ============================================================ */
 window.PRODUCTS = [
   {
@@ -31,7 +32,6 @@ window.PRODUCTS = [
         platform: "windows",
         file: "zaytun.exe",
         size: "14.8 MB",
-        sha256: "",
         requirements: {
           en: "Portable: no installation needed, just download and run. Windows 10 or 11 (64-bit), 4 GB RAM.",
           ar: "تطبيق محمول لا يحتاج إلى تثبيت: حمّله وشغّله مباشرة. ويندوز 10 أو 11 (64-بت)، ذاكرة 4 جيجابايت."
@@ -42,7 +42,6 @@ window.PRODUCTS = [
         comingSoon: true,
         file: "",
         size: "",
-        sha256: "",
         requirements: { en: "Android 8 or newer.", ar: "أندرويد 8 أو أحدث." }
       }
     ],
