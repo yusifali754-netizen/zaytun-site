@@ -23,9 +23,9 @@ window.PRODUCTS = [
       en: "Offline sales, stock and insurance for pharmacies.",
       ar: "مبيعات ومخزون وتأمين للصيدليات بدون إنترنت."
     },
-    version: "1.0.0",
-    released: "2026-11-29",
-    releaseTag: "v1.0.0",
+    version: "1.0.1",
+    released: "2026-12-01",
+    releaseTag: "v1.0.1",
     trialDays: 7,
     downloads: [
       {
@@ -46,6 +46,14 @@ window.PRODUCTS = [
       }
     ],
     changelog: [
+      {
+        version: "1.0.1",
+        date: "2026-12-01",
+        notes: {
+          en: ["Fixes and improvements."],
+          ar: ["إصلاحات وتحسينات."]
+        }
+      },
       {
         version: "1.0.0",
         date: "2026-11-29",
