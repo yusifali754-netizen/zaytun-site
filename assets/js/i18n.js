@@ -188,7 +188,12 @@ window.I18N = {
   "home.contact.sub": "Questions about a license or the app? Message me directly.",
   "home.contact.form": "Send a message",
   "soon.other.title": "Zaytun isn't available on this phone yet.",
-  "soon.other.sub": "The phone app runs on Android 8 or newer. You can also run the Windows app on your pharmacy computer."
+  "soon.other.sub": "The phone app runs on Android 8 or newer. You can also run the Windows app on your pharmacy computer.",
+  "home.pill.soon": "Zaytun is coming to your phone",
+  "up.phone.soon.t": "Zaytun for phones is almost here",
+  "up.phone.soon.d": "The Android app for a single user is on its way.",
+  "how.1.soon.d": "For your Windows computer. The Android app is coming soon.",
+  "a2.soon": "Windows 10 or 11 (64-bit). The Android version is coming soon. Windows 7 and 8 aren't supported."
  },
  "ar": {
   "skip": "انتقل إلى المحتوى",
@@ -378,6 +383,11 @@ window.I18N = {
   "home.contact.sub": "سؤال عن الترخيص أو التطبيق؟ راسلني مباشرة.",
   "home.contact.form": "أرسل رسالة",
   "soon.other.title": "زيتون غير متاح على هذا الهاتف بعد.",
-  "soon.other.sub": "تطبيق الهاتف يعمل على أندرويد 8 أو أحدث. ويمكنك أيضًا تشغيل نسخة ويندوز على جهاز الصيدلية."
+  "soon.other.sub": "تطبيق الهاتف يعمل على أندرويد 8 أو أحدث. ويمكنك أيضًا تشغيل نسخة ويندوز على جهاز الصيدلية.",
+  "home.pill.soon": "زيتون قادم إلى هاتفك",
+  "up.phone.soon.t": "تطبيق زيتون للهاتف قادم قريبًا",
+  "up.phone.soon.d": "تطبيق أندرويد لمستخدم واحد في الطريق.",
+  "how.1.soon.d": "لجهاز ويندوز. تطبيق أندرويد قادم قريبًا.",
+  "a2.soon": "ويندوز 10 أو 11 (64-بت). نسخة أندرويد قادمة قريبًا. لا يدعم ويندوز 7 و8."
  }
 };

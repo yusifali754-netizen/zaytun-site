@@ -264,6 +264,13 @@
   function apply() {
     root.lang = lang;
     root.dir = lang === "ar" ? "rtl" : "ltr";
+    // phone-app wording: "available" once the APK is listed in products.js, "coming soon" until then
+    var apkLive = !!(P.length && findDownload(P[0], "android"));
+    $$("[data-soon]").forEach(function (el) {
+      if (!el.hasAttribute("data-live")) el.setAttribute("data-live", el.getAttribute("data-i18n"));
+      el.setAttribute("data-i18n", el.getAttribute(apkLive ? "data-live" : "data-soon"));
+    });
+    $$("[data-needs-apk]").forEach(function (el) { el.hidden = !apkLive; });
     $$("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
     $$("[data-i18n-alt]").forEach(function (el) { el.alt = t(el.getAttribute("data-i18n-alt")); });
     var b = document.body;
