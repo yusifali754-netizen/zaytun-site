@@ -148,10 +148,31 @@
     }).join("");
   }
 
+  // home page: the hero button is the same smart button; the launch card links the APK once it exists
+  function fillHome() {
+    if (!P.length) return;
+    var hero = $("#hero-dl"), meta = $("#hero-meta"), target = pickTarget(P[0]);
+    if (hero && target) {
+      hero.href = target.url;
+      if (target.platform !== "soon") hero.rel = "noopener noreferrer";
+      if (meta) meta.textContent = target.platform !== "soon" ? fileMeta(target) : "";
+    }
+    var apkBtn = $("#android-dl"), apk = findDownload(P[0], "android");
+    if (apkBtn) {
+      if (apk) { apkBtn.href = apk.url; apkBtn.rel = "noopener noreferrer"; }
+      apkBtn.hidden = !apk;
+    }
+  }
+
   // coming-soon page: offer the Windows app instead
   function fillSoon() {
     var btn = $("#soon-win"), meta = $("#soon-meta");
     if (!btn || !P.length) return;
+    // Android before the APK exists: "coming soon"; any other phone: "not available on this phone yet"
+    var early = deviceKind() === "android" && !findDownload(P[0], "android");
+    var title = $("#soon-title"), sub = $("#soon-sub");
+    if (title) { title.setAttribute("data-i18n", early ? "soon.title" : "soon.other.title"); title.textContent = t(title.getAttribute("data-i18n")); }
+    if (sub) { sub.setAttribute("data-i18n", early ? "soon.sub" : "soon.other.sub"); sub.textContent = t(sub.getAttribute("data-i18n")); }
     var win = findDownload(P[0], "windows");
     if (!win) { btn.hidden = true; return; }
     btn.href = win.url; btn.rel = "noopener noreferrer";
@@ -258,6 +279,7 @@
     fillSite();
     renderProducts();
     fillSoon();
+    fillHome();
     syncImages();
     syncLinks();
   }
@@ -359,6 +381,17 @@
         send.setAttribute("data-i18n", "form.send"); send.textContent = t("form.send");
       });
     });
+  }
+
+  var reveals = $$(".reveal");
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!("IntersectionObserver" in window) || calm) {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    reveals.forEach(function (el) { io.observe(el); });
   }
 
   apply();

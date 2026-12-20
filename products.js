@@ -64,8 +64,8 @@ window.PRODUCTS = [
       }
     ],
     upcoming: {
-      en: ["Multiple branch support with online monitoring", "Mobile phone support with camera scanning and receipt sharing"],
-      ar: ["دعم الفروع المتعددة مع المراقبة عبر الإنترنت", "دعم الهاتف المحمول مع المسح بالكاميرا ومشاركة الفواتير"]
+      en: ["Multiple users: pharmacists in one pharmacy sharing the same stock", "Branches with online monitoring"],
+      ar: ["تعدد المستخدمين: صيادلة في صيدلية واحدة يتشاركون المخزون نفسه", "الفروع مع المراقبة عبر الإنترنت"]
     }
   }
 ];

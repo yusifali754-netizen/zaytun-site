@@ -4,10 +4,9 @@
   var d = document.documentElement;
   d.classList.add("js");
 
-  // Language comes from the address (?lang=ar) or the browser. Nothing is stored.
+  // Arabic by default; ?lang=en in the address switches to English. Nothing is stored.
   var q = /[?&]lang=(ar|en)(?:&|#|$)/.exec(location.search);
-  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
-  var lang = q ? q[1] : (nav.indexOf("ar") === 0 ? "ar" : "en");
+  var lang = q ? q[1] : "ar";
   d.lang = lang;
   d.dir = lang === "ar" ? "rtl" : "ltr";
 
