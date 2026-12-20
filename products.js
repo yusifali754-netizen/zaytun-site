@@ -39,7 +39,7 @@ window.PRODUCTS = [
       },
       {
         platform: "android",
-        comingSoon: true,
+        comingSoon: true,      // until the APK is in the release named above
         file: "",
         size: "",
         requirements: { en: "Android 8 or newer.", ar: "أندرويد 8 أو أحدث." }
@@ -64,8 +64,8 @@ window.PRODUCTS = [
       }
     ],
     upcoming: {
-      en: ["Multiple branch support with online monitoring", "Mobile phone support with camera scanning and receipt sharing"],
-      ar: ["دعم الفروع المتعددة مع المراقبة عبر الإنترنت", "دعم الهاتف المحمول مع المسح بالكاميرا ومشاركة الفواتير"]
+      en: ["Zaytun for Android, for a single user", "Multiple users: pharmacists in one pharmacy sharing the same stock", "Branches with online monitoring"],
+      ar: ["زيتون لأندرويد، لمستخدم واحد", "تعدد المستخدمين: صيادلة في صيدلية واحدة يتشاركون المخزون نفسه", "الفروع مع المراقبة عبر الإنترنت"]
     }
   }
 ];

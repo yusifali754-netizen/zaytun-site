@@ -69,8 +69,11 @@ The site updates 1–2 minutes later (refresh with Ctrl+Shift+R).
    Add an entry at the top of `changelog`, and move finished items out of `upcoming`.
 3. Commit. Old releases stay on GitHub; the site always links to the one in `products.js`.
 
+### Language
+The site opens in Arabic. Adding `?lang=en` to any address (or pressing the language button) shows English.
+
 ### How the Download button chooses
-The Downloads page has one button. Computers (Windows, Mac, Linux) get `zaytun.exe`.
+The home page and the Downloads page each have one Download button. Computers (Windows, Mac, Linux) get `zaytun.exe`.
 Android phones get the Android file once it's published; until then, and always on iPhone,
 the button opens `coming-soon.html`, which offers the Windows app instead.
 
@@ -99,7 +102,7 @@ and set `icon`. Then publish a release with that tag.
 
 ## Changing screenshots
 Screens live in `assets/img/screens/`, named `<screen>-<language>-<theme>.webp`
-(e.g. `sales-ar-dark.webp`). Replace a file with a new one of the same name and size (1366×679).
+(e.g. `sales-ar-dark.webp`). The home page shows `sales` and `stocktaking`. Replace a file with a new one of the same name and size (1366×679).
 The site shows the one that matches the visitor's language and light/dark mode.
 
 ## About-page artwork
@@ -111,7 +114,7 @@ The Arabic ones are currently copies of the English art; replace them with the A
 ## Security and privacy built in
 - **Strict Content Security Policy:** the pages can only run their own scripts and load their own files. Injected or third-party code is blocked.
 - **No third parties:** fonts and images are self-hosted. The only outside connection is the contact form sending to Web3Forms.
-- **No cookies, storage or analytics.** Language choice travels in the address (`?lang=ar`).
+- **No cookies, storage or analytics.** Language choice travels in the address (`?lang=en`); Arabic is the default.
 - **Clickjacking guard:** the site refuses to display inside another website's frame.
 - **Safe rendering:** everything from `config.js`/`products.js` is escaped. Download links must be `https://`, image paths must be local, and contact details are validated.
 - **Form protection:** field validation and length limits, a hidden spam trap, a one-minute flood guard, and a 15-second timeout. If scripts are blocked, the form can't leak data into the address bar.
