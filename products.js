@@ -23,15 +23,15 @@ window.PRODUCTS = [
       en: "Offline sales, stock and insurance for pharmacies.",
       ar: "مبيعات ومخزون وتأمين للصيدليات بدون إنترنت."
     },
-    version: "1.0.1",
-    released: "2026-12-01",
-    releaseTag: "v1.0.1",
+    version: "1.1.0",
+    released: "2026-12-20",
+    releaseTag: "v1.1.0",
     trialDays: 7,
     downloads: [
       {
         platform: "windows",
         file: "zaytun.exe",
-        size: "14.8 MB",
+        size: "",      // filled in from the release once it is published
         requirements: {
           en: "Portable: no installation needed, just download and run. Windows 10 or 11 (64-bit), 4 GB RAM.",
           ar: "تطبيق محمول لا يحتاج إلى تثبيت: حمّله وشغّله مباشرة. ويندوز 10 أو 11 (64-بت)، ذاكرة 4 جيجابايت."
@@ -39,13 +39,20 @@ window.PRODUCTS = [
       },
       {
         platform: "android",
-        comingSoon: true,
-        file: "",
+        file: "zaytun.apk",
         size: "",
         requirements: { en: "Android 8 or newer.", ar: "أندرويد 8 أو أحدث." }
       }
     ],
     changelog: [
+      {
+        version: "1.1.0",
+        date: "2026-12-20",
+        notes: {
+          en: ["Zaytun for Android, for a single user.", "Updated Windows app."],
+          ar: ["زيتون لأندرويد، لمستخدم واحد.", "تحديث نسخة ويندوز."]
+        }
+      },
       {
         version: "1.0.1",
         date: "2026-12-01",
