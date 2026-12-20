@@ -31,7 +31,7 @@ window.PRODUCTS = [
       {
         platform: "windows",
         file: "zaytun.exe",
-        size: "",      // fill in once the release is published
+        size: "15 MB",
         requirements: {
           en: "Portable: no installation needed, just download and run. Windows 10 or 11 (64-bit), 4 GB RAM.",
           ar: "تطبيق محمول لا يحتاج إلى تثبيت: حمّله وشغّله مباشرة. ويندوز 10 أو 11 (64-بت)، ذاكرة 4 جيجابايت."
@@ -40,7 +40,7 @@ window.PRODUCTS = [
       {
         platform: "android",
         file: "zaytun.apk",
-        size: "",
+        size: "14 MB",
         requirements: { en: "Android 8 or newer.", ar: "أندرويد 8 أو أحدث." }
       }
     ],
