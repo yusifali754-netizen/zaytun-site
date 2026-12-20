@@ -164,6 +164,36 @@
     }
   }
 
+  // ---------- loss calculator (runs only in the browser; nothing is sent or stored) ----------
+  function waLink(text) {
+    var wa = digits(S.whatsapp);
+    return wa.length >= 8 && wa.length <= 15 ? "https://wa.me/" + wa + "?text=" + encodeURIComponent(text) : "contact.html";
+  }
+  function readSDG(id) {
+    var el = document.getElementById(id);
+    if (!el) return 0;
+    var v = el.value.replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x660; })
+                    .replace(/[\u06F0-\u06F9]/g, function (c) { return c.charCodeAt(0) - 0x6F0; })
+                    .replace(/[^\d]/g, "");
+    return Math.min(+v || 0, 1e12);
+  }
+  function calcCost() {
+    var out = $("#cost-total");
+    if (!out) return;
+    var yearly = readSDG("c1") * 12 + readSDG("c2") * 52 + readSDG("c3") * 12;
+    var shown = new Intl.NumberFormat("en-US").format(yearly);
+    out.textContent = shown;
+    var cta = $("#cost-wa");
+    if (cta) cta.href = waLink(yearly > 0 ? t("cost.wa.text", { n: shown }) : t("contact.wa.text"));
+    var wa = $("#wa-btn");
+    if (wa) wa.href = waLink(t("contact.wa.text"));
+    [cta, wa].forEach(function (a) { if (a && /^https:/.test(a.href)) { a.target = "_blank"; a.rel = "noopener noreferrer"; } });
+  }
+  $$(".cost-field input").forEach(function (el) {
+    el.addEventListener("input", calcCost);
+    el.addEventListener("change", function () { var v = readSDG(el.id); el.value = v ? new Intl.NumberFormat("en-US").format(v) : ""; });
+  });
+
   // coming-soon page: offer the Windows app instead
   function fillSoon() {
     var btn = $("#soon-win"), meta = $("#soon-meta");
@@ -273,6 +303,7 @@
     $$("[data-needs-apk]").forEach(function (el) { el.hidden = !apkLive; });
     $$("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
     $$("[data-i18n-alt]").forEach(function (el) { el.alt = t(el.getAttribute("data-i18n-alt")); });
+    $$("[data-i18n-ph]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-i18n-ph")); });
     var b = document.body;
     var page = b.getAttribute("data-page");
     document.title = L(S.name) + " | " + t(b.getAttribute("data-title"));
@@ -287,6 +318,7 @@
     renderProducts();
     fillSoon();
     fillHome();
+    calcCost();
     syncImages();
     syncLinks();
   }
